@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ゆるり沿線ぐらし</title>
+<meta name="claude:search" content="クォータービューのスローライフゲーム。小さな電車で4つの町をめぐり、竿と餌を選んで釣りをし、10×5マスのもちものにパズルのように詰めて売る。店に入って店員から服や家具を買い、家を模様替えし、カジノで遊ぶ。季節と昼夜、営業時間がある。虫とりと絵日記もできる。日本の夏の田舎のような3Dジオラマの世界で、画面は駅名標、道具箱、標本箱、手帳の見た目。isometric cozy slow-life game, life sim.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Klee+One:wght@600&family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17383d;--sea:#12616b;--pa:#fffdf6;--red:#dd4b33;--yel:#ffc93c;--line:#d9e2da;--sub:#54706f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#9fd6dc;color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:700 16px/1.2 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:var(--ink);border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:#e7efe6;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.96)}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.go{background:var(--red);color:#fff}button:disabled{opacity:.45;cursor:default}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#sky,#gl{position:fixed;inset:0;width:100%;height:100%}#gl{touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud button{pointer-events:auto}
+#tick{position:absolute;display:flex;background:var(--pa);border-radius:10px;box-shadow:0 4px 0 #0f3a4030;overflow:hidden}
+#tick>div{padding:7px 14px}#tick .pl{background:var(--sea);color:#fff;line-height:1.2;border-right:3px dotted #fff8}
+#tick b{font:400 18px/1.25 "RocknRoll One",sans-serif;display:block}#tick small{font-size:13px;white-space:nowrap}
+.yen{font:400 20px/1.2 "RocknRoll One",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.coin::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--yel);box-shadow:inset 0 0 0 .13em #d99a16;margin-right:.3em;vertical-align:-.06em}
+#menu{position:absolute;right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px}
+#menu button{width:58px;height:56px;padding:5px 0;white-space:nowrap;background:var(--pa);font-size:13px;box-shadow:0 4px 0 #0f3a4030;display:grid;place-items:center;gap:1px}
+#menu svg{width:24px;height:24px;stroke:var(--sea);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#todo{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 72px);background:#fffdf6e8;border-radius:10px;padding:6px 12px;font-size:14px;max-width:min(250px,62vw);border-left:0}
+#todo b{color:var(--red)}
+#act{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;min-height:58px;padding:10px 28px;font-size:19px;border-radius:30px;background:var(--red);color:#fff;box-shadow:0 5px 0 #8e2415;white-space:nowrap;touch-action:none}
+#act kbd{font:700 13px/1 sans-serif;background:#fff3;border-radius:5px;padding:4px 7px;margin-right:9px}@media(pointer:coarse){#act kbd{display:none}}
+#toast{position:fixed;top:122px;left:0;right:0;display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:30}
+body.po #toast{top:auto;bottom:10px}#toast div{background:var(--ink);color:#fff;font-size:15px;padding:6px 18px;border-radius:24px;max-width:88vw;animation:pop .25s}@keyframes pop{from{transform:scale(.8);opacity:0}}
+#reel{position:fixed;left:50%;top:50%;translate:70px -50%;background:var(--pa);border-radius:16px;padding:12px;display:flex;gap:10px;box-shadow:0 6px 0 #0f3a4040;pointer-events:none}
+#reel>div{position:relative;width:30px;height:230px;border-radius:15px;background:#bfe3e4;overflow:hidden}#reel>.pg{width:12px;background:#e4e9df}
+#zone{position:absolute;left:0;right:0;background:#53b58a;border-radius:12px}#mark{position:absolute;left:2px;right:2px;height:9px;border-radius:5px;background:var(--red)}#prog{position:absolute;bottom:0;left:0;right:0;background:var(--yel)}
+#talk{position:fixed;left:50%;translate:-50% 0;bottom:max(16px,env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));background:var(--pa);border-radius:18px;padding:22px 22px 16px;box-shadow:0 6px 0 #0f3a4040;z-index:12}
+#talk h3{position:absolute;top:-17px;left:18px;background:var(--sea);color:#fff;border-radius:9px;padding:4px 16px;font:400 17px/1.4 "RocknRoll One",sans-serif}
+#talk p{min-height:52px;font-size:17px;white-space:pre-line}#talk div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}
+#edit{position:fixed;left:0;right:0;bottom:0;background:var(--pa);padding:10px 12px max(12px,env(safe-area-inset-bottom));z-index:9;box-shadow:0 -4px 0 #0f3a4020}
+#edit .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}#edit .bar span{flex:1 1 150px}#edit .row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#edit .row button{flex:none;width:96px;padding:4px;font-size:13px}#edit .row img{width:60px;height:60px;display:block;margin:auto}
+</style>
+<div id="sky"></div><canvas id="gl"></canvas>
+<div id="hud" hidden>
+ <div id="tick"><div class="pl"><b id="town"></b><small id="clock"></small></div><div><span class="yen coin" id="money"></span><br><small id="buff"></small></div></div>
+ <div id="todo"></div>
+ <div id="menu">
+  <button data-m="bag"><svg viewBox="0 0 24 24"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg>もちもの</button>
+  <button data-m="dex"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0zm14 0 4-4v8zM8 11v.1"/></svg>図鑑</button>
+  <button data-m="note"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M12 9l1.500 1.500L16 8M12 16h4"/></svg>手帳</button>
+  <button data-m="home" hidden><svg viewBox="0 0 24 24"><path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M3 11h3v4h12v-4h3v8H3zM5 19v2M19 19v2"/></svg>家具</button>
+  <button data-m="snd"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span id="sndt">音あり</span></button>
+ </div>
+ <button id="act" hidden></button>
+</div>
+<div id="reel" hidden><div><i id="zone"></i><i id="mark"></i></div><div class="pg"><i id="prog"></i></div></div>
+<div id="talk" hidden><h3></h3><p></p><div></div></div>
+<div id="edit" hidden></div>
+<div id="toast" aria-live="polite"></div>
+<style>
+#pan{position:fixed;inset:0;display:grid;place-items:center;background:#0d373d66;z-index:20;padding:10px}
+#pan>section{background:var(--pa);border-radius:20px;width:min(760px,100%);max-height:min(720px,calc(100% - 8px));display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 0 #0f3a4050}
+#pan header{background:var(--sea);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px}#pan h2{font:400 22px/1.3 "RocknRoll One",sans-serif;flex:1}
+#pan header button{background:#fff2;color:#fff;width:44px;padding:0;font-size:22px}
+#body{padding:16px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{padding:6px 14px}.tabs .on{background:var(--yel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.it{background:#eef4ec;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.35;gap:3px;min-height:0}
+button.it{font-size:14px;width:100%}.it img,.it canvas{width:84px;height:84px}.it .un{filter:brightness(0) opacity(.2)}.it small{font-size:13px;color:var(--sub)}.it button{margin-top:auto;width:100%;font-size:14px;padding:6px 4px}.it.on{background:#ffe9a6}
+.wear{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}.wear>canvas{width:200px;height:270px;background:#cfe9e6;border-radius:16px;position:sticky;top:0}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:44px;padding:0;border-radius:50%}.sw .on{box-shadow:0 0 0 3px var(--pa),0 0 0 6px var(--red)}
+.goal{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.goal i{flex:none;width:24px;height:24px;border-radius:50%;border:3px solid var(--line)}.goal.ok i{background:var(--red);border-color:var(--red)}.goal span{flex:1}.goal.ok span{color:var(--sub)}
+.line{display:grid;gap:10px}.line button{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;text-align:left;gap:12px}.line small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+.cas{background:#7c1f2d;color:#fff;margin:-16px;padding:18px;text-align:center;min-height:370px;display:grid;gap:14px;align-content:center;justify-items:center}
+.cas .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.cas button.on{background:var(--yel)}
+.reels{display:flex;gap:8px;background:var(--yel);padding:12px;border-radius:18px}.reels svg{width:clamp(70px,21vw,104px);height:clamp(70px,21vw,104px);background:#fff;border-radius:10px;padding:10px}
+.card{width:62px;height:88px;border-radius:9px;background:#fff;color:#1c2b2e;font:400 25px/1.1 "RocknRoll One",sans-serif;display:grid;place-items:center;align-content:center}.card.r1{color:#cc2f2f}.card.bk{background:repeating-linear-gradient(45deg,#12616b 0 6px,#2d8791 6px 12px)}
+.msg{min-height:30px;font:400 19px/1.5 "RocknRoll One",sans-serif}.pay{font-size:14px;color:#ffe3b0}
+#mg{display:block;width:100%;max-width:420px;margin:auto;border-radius:14px;touch-action:none}
+.ing{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ing button{min-height:74px;display:grid;place-items:center;font-size:15px}.ing i,.ord i{display:block;width:30px;height:30px;border-radius:50% 50% 12px 12px;border:2px solid #17383d40}
+.ord{display:flex;gap:10px;justify-content:center;align-items:center;min-height:76px;background:#eef4ec;border-radius:14px;margin:12px 0;flex-wrap:wrap;padding:10px;font-size:14px;text-align:center}
+@media(max-width:560px){.wear{grid-template-columns:minmax(0,1fr)}.wear>canvas{width:130px;height:176px;margin:auto;position:static}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#body{padding:12px}.cas{margin:-12px;padding:14px 10px}#menu button{width:54px;height:52px}#tick>div{padding:6px 10px}}
+#ig{position:relative;margin:0 auto;box-sizing:content-box;border:3px solid #8a5a38;border-radius:10px;background:#efe3c8 linear-gradient(90deg,#d8c59c 1px,#0000 1px) 0 0/10px 10px;background-image:linear-gradient(90deg,#cfba8e 1px,#0000 1px),linear-gradient(#cfba8e 1px,#0000 1px)}
+#gh{position:absolute;inset:0;pointer-events:none}#gh i{position:absolute;opacity:.5}
+.iv{position:absolute;touch-action:none;cursor:grab;flex:none}.iv>i{position:absolute}.iv>img{position:absolute;pointer-events:none;max-width:none}.iv>b{position:absolute;right:4px;bottom:2px;font-size:13px;line-height:1.2;background:#fffdf6e0;border-radius:5px;padding:0 4px;pointer-events:none}.iv>em{position:absolute;left:4px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff;pointer-events:none}
+.iv.on>i{background:#ffe04d!important;border-color:var(--red)!important}.fly{z-index:60;pointer-events:none;filter:drop-shadow(0 8px 6px #0005)}
+#hand{min-height:40px;text-align:center;font-size:14px;padding:8px 0;color:var(--sub)}#hand.has{background:#ffe9a6;border-radius:12px;margin-top:10px;color:var(--ink);padding:10px}#hand>div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}#hand.has>div{margin-top:8px}
+#inf{background:#eef4ec;border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:86px}#inf>div:first-child{flex:1 1 210px}#inf p{font-size:15px}.bt{display:flex;flex-wrap:wrap;gap:8px}
+.bars{display:grid;grid-template-columns:auto minmax(60px,150px);gap:2px 10px;margin:6px 0;font-size:13px;align-items:center}.bars dd{margin:0;height:9px;border-radius:5px;background:#17383d1f;overflow:hidden}.bars i{display:block;height:100%;background:var(--sea)}
+.gr{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:14px;align-items:center;background:#eef4ec;border-radius:14px;padding:12px}.gr img{width:130px;height:60px;object-fit:contain}.gr p,.gr small{font-size:14px;color:var(--sub)}.gr .bt{flex-direction:column}.line .bt button{justify-content:center;gap:6px;padding:10px 16px}
+@media(max-width:560px){.gr{grid-template-columns:78px minmax(0,1fr)}.gr img{width:78px}.gr .bt{grid-column:1/-1;flex-direction:row}.gr .bt button{flex:1}}
+.dia{background:#fffaf0;border:2px solid #c9b48c;border-radius:6px;padding:14px;max-width:520px;margin:auto}.dia .dt{display:flex;justify-content:space-between;border-bottom:2px solid #c9b48c;padding-bottom:6px;margin-bottom:10px;font-size:17px}.dia img{display:block;width:100%;border:2px solid #c9b48c;border-radius:3px}.dia .tx{writing-mode:vertical-rl;height:236px;width:100%;margin-top:12px;overflow-x:auto;font:500 19px/34px "Klee One","Zen Maru Gothic",cursive;background:repeating-linear-gradient(to left,#0000 0 33px,#d9c9a6 33px 34px);letter-spacing:.06em}.dia p{margin:0}
+#title{position:fixed;inset:0;z-index:40;display:grid;align-content:space-between;justify-items:center;padding:max(5vh,20px) 16px max(6vh,24px);text-align:center;background:linear-gradient(#0f525ccc,#0f525c00 46%,#0f525c00 62%,#0f525ccc);color:#fff}
+#title h1{font:400 clamp(40px,9.500vw,86px)/1.08 "RocknRoll One",sans-serif;text-shadow:0 5px 0 #0a3b43}#title p{font-size:17px;margin-top:10px}#title .b{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#title button{min-width:170px;min-height:60px;font-size:20px;border-radius:30px;box-shadow:0 5px 0 #0007}
+#fade{position:fixed;inset:0;background:#0f3a40;opacity:0;pointer-events:none;transition:opacity .4s;z-index:15}
+/*UI2*/</style>
+<div id="pan" hidden><section role="dialog" aria-modal="true"><header><h2></h2><span class="yen coin" id="pm"></span><button data-a="x" aria-label="閉じる">×</button></header><div id="body"></div></section></div>
+<div id="fade"></div>
+<div id="title"><div><h1>ゆるり沿線ぐらし</h1><p id="tmsg">小さな電車がつなぐ、四つの町のまいにち</p></div><div class="b" id="tb">読みこみ中…</div></div>
+<script>addEventListener("error",()=>{const t=document.getElementById("tb");if(t&&!t.querySelector("button"))t.textContent="3D画面を表示できませんでした。ページを読みこみ直すか、別のブラウザで開いてください。"})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
