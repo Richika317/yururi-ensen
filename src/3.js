@@ -38,6 +38,14 @@ const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',Arr
 addEventListener('keydown',e=>{if(e.code=='Escape'){if(panel)ui.close();else if(FI)endFish();return}if(KM[e.code]&&(!panel||ui.arc)){keys[KM[e.code]]=1;if(!talkOpen)e.preventDefault()}if(!playing||panel||talkOpen||e.repeat||E)return;if(e.code=='Space'||e.code=='KeyE'||e.code=='Enter'&&document.activeElement.tagName!='BUTTON'){e.preventDefault();au();actDown()}});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0;if(e.code=='Space'||e.code=='KeyE'||e.code=='Enter')actUp()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;actUp()});
 const ab=$('#act');ab.addEventListener('pointerdown',e=>{e.preventDefault();au();try{ab.setPointerCapture(e.pointerId)}catch(_){}actDown()});ab.addEventListener('pointerup',actUp);ab.addEventListener('pointercancel',actUp);ab.addEventListener('click',e=>{if(e.detail==0){actDown();actUp()}});
+/* 長押しの虫眼鏡・文字選択・画像メニューを出さない。
+   iOS の虫眼鏡は CSS だけでは止まらず、touchstart を止める必要がある。止めると click も来なくなるので、
+   ボタンは指を離したときに自分で click を送る。スクロールするパネル(#pan)は止めず、CSS と contextmenu で防ぐ。 */
+{const STOP='#gl,#sky,#hud,#act,#reel,#talk,#title,#mg,.iv,#bch canvas',inp='input,textarea,select,a';let T0=null;
+document.addEventListener('touchstart',e=>{const t=e.target;if(!t.closest||t.closest(inp)||!t.closest(STOP))return;if(e.cancelable)e.preventDefault();const p=e.changedTouches[0];T0=e.touches.length==1&&!t.closest('#gl,#act,#mg,.iv')?{t,id:p.identifier,x:p.clientX,y:p.clientY}:null},{passive:false});
+document.addEventListener('touchend',e=>{au();const q=T0,p=q&&[...e.changedTouches].find(c=>c.identifier==q.id);if(!p)return;T0=null;if(Math.hypot(p.clientX-q.x,p.clientY-q.y)>14)return;const b=q.t.closest('button')||q.t;if(b.isConnected&&!b.disabled)b.click()});
+document.addEventListener('touchcancel',()=>{T0=null});
+for(const k of['contextmenu','selectstart','dragstart'])document.addEventListener(k,e=>{if(!(e.target.closest&&e.target.closest('input,textarea,a')))e.preventDefault()})}
 function actDown(){if(busy||!playing||panel||talkOpen||E)return;if(FI){fishPress();return}if(near)doInter(near);else if(near===null&&rodNow()&&waterAt())startFish()}
 function actUp(){if(FI)FI.hold=false}
 function doInter(o){near=null;P.path=P.goal=null;P.a=Math.atan2(o.x-P.x,o.z-P.z);if(o.box&&!o.npc)P.a=Math.atan2((o.box[0]+o.box[2])/2-P.x,(o.box[1]+o.box[3])/2-P.z);SF.ok();o.act()}
